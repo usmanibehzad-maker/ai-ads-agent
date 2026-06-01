@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ads Automation Agent — UMC-Tech</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#09090f;--surface:#0f0f1a;--card:#12121f;
+  --border:#1e1e32;--border2:#2a2a45;
+  --ink:#f0f0ff;--sub:#8888aa;--muted:#4a4a6a;
+  --accent:#ff4f00;--accent2:#ff6b2b;--accent-light:rgba(255,79,0,0.1);
+  --blue:#3b82f6;--blue-light:rgba(59,130,246,0.1);
+  --green:#22c55e;--green-light:rgba(34,197,94,0.1);
+  --amber:#f59e0b;--amber-light:rgba(245,158,11,0.1);
+  --red:#ef4444;
+  --li:#0077b5;--fb:#1877f2;--ig:#e1306c;
+}
+body{background:var(--bg);color:var(--ink);font-family:'DM Sans',sans-serif;font-size:14px;min-height:100vh;}
+
+/* Header */
+.header{background:var(--surface);border-bottom:1px solid var(--border);padding:16px 28px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;position:sticky;top:0;z-index:100;}
+.brand{display:flex;align-items:center;gap:12px;}
+.brand-icon{width:36px;height:36px;background:var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;}
+.brand-name{font-family:'Syne',sans-serif;font-size:17px;font-weight:800;letter-spacing:-.5px;}
+.brand-name span{color:var(--accent);}
+.header-right{display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+.pill{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--sub);background:var(--card);border:1px solid var(--border);border-radius:20px;padding:5px 12px;}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+.app{max-width:1300px;margin:0 auto;padding:24px 20px 80px;}
+
+/* Stats */
+.stats{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:24px;}
+@media(max-width:900px){.stats{grid-template-columns:repeat(3,1fr);}}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 16px;}
+.stat-num{font-family:'Syne',sans-serif;font-size:24px;font-weight:800;color:var(--ink);}
+.stat-lbl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-top:3px;}
+
+/* Tabs */
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--border);margin-bottom:24px;}
+.tab{font-family:'Syne',sans-serif;font-size:12px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;padding:10px 18px;cursor:pointer;border:none;background:transparent;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .15s;}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent);}
+.tab:hover:not(.active){color:var(--ink);}
+.panel{display:none;}
+.panel.active{display:block;animation:reveal .2s ease;}
+@keyframes reveal{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+
+/* Cards */
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:22px;}
+.card-title{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:8px;color:var(--ink);}
+.card-accent{width:3px;height:14px;background:var(--accent);border-radius:2px;}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;}
+@media(max-width:700px){.grid2,.grid3{grid-template-columns:1fr;}}
+
+/* Forms */
+.field{margin-bottom:14px;}
+label{display:block;font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1.2px;margin-bottom:5px;font-weight:500;}
+input,select,textarea{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:8px;color:var(--ink);font-family:'DM Sans',sans-serif;font-size:13px;padding:10px 14px;outline:none;transition:border-color .15s;appearance:none;}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);}
+input::placeholder,textarea::placeholder{color:var(--muted);}
+textarea{min-height:80px;resize:vertical;line-height:1.6;}
+select option{background:var(--card);}
+.checkbox-group{display:flex;gap:16px;flex-wrap:wrap;}
+.checkbox-item{display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px;}
+.checkbox-item input[type="checkbox"]{width:auto;accent-color:var(--accent);}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 20px;border-radius:8px;font-family:'Syne',sans-serif;font-size:12px;font-weight:700;cursor:pointer;border:none;transition:all .2s;letter-spacing:.3px;text-transform:uppercase;}
+.btn-primary{background:var(--accent);color:#fff;}
+.btn-primary:hover:not(:disabled){background:var(--accent2);transform:translateY(-1px);box-shadow:0 4px 20px rgba(255,79,0,.3);}
+.btn-outline{background:transparent;color:var(--ink);border:1px solid var(--border);}
+.btn-outline:hover{border-color:var(--accent);color:var(--accent);}
+.btn-green{background:var(--green);color:#000;}
+.btn-green:hover:not(:disabled){background:#16a34a;transform:translateY(-1px);}
+.btn-sm{padding:6px 12px;font-size:11px;}
+.btn-full{width:100%;margin-top:10px;padding:12px;font-size:13px;}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none!important;}
+
+/* Platform badges */
+.platform-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;}
+.pb-linkedin{background:rgba(0,119,181,.15);color:var(--li);border:1px solid rgba(0,119,181,.3);}
+.pb-facebook{background:rgba(24,119,242,.15);color:var(--fb);border:1px solid rgba(24,119,242,.3);}
+.pb-instagram{background:rgba(225,48,108,.15);color:var(--ig);border:1px solid rgba(225,48,108,.3);}
+
+/* Framework badge */
+.framework-badge{display:inline-block;padding:2px 8px;border-radius:4px;font-size:10px;font-family:'Syne',sans-serif;font-weight:700;letter-spacing:.5px;background:var(--accent-light);color:var(--accent);border:1px solid rgba(255,79,0,.2);}
+
+/* Status badges */
+.status-badge{display:inline-block;padding:2px 8px;border-radius:4px;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;}
+.sb-draft{background:var(--surface);color:var(--muted);border:1px solid var(--border);}
+.sb-active{background:var(--green-light);color:var(--green);border:1px solid rgba(34,197,94,.25);}
+.sb-scale{background:rgba(255,79,0,.15);color:var(--accent);border:1px solid rgba(255,79,0,.3);}
+.sb-paused{background:rgba(239,68,68,.1);color:var(--red);border:1px solid rgba(239,68,68,.2);}
+.sb-simulated{background:var(--blue-light);color:var(--blue);border:1px solid rgba(59,130,246,.25);}
+
+/* Ideas list */
+.ideas-grid{display:flex;flex-direction:column;gap:12px;}
+.idea-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;transition:border-color .2s;}
+.idea-card:hover{border-color:var(--border2);}
+.idea-hook{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;margin-bottom:6px;color:var(--ink);}
+.idea-angle{font-size:12px;color:var(--sub);margin-bottom:8px;}
+.idea-why{font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:10px;}
+.idea-actions{display:flex;gap:8px;flex-wrap:wrap;}
+
+/* Ad cards */
+.ad-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;margin-bottom:12px;}
+.ad-card.scale{border-color:var(--accent);}
+.ad-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap;}
+.ad-headline{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;}
+.ad-body-preview{font-size:12px;color:var(--sub);line-height:1.6;margin-bottom:10px;max-height:80px;overflow:hidden;}
+.ad-body-preview.expanded{max-height:none;}
+.ad-metrics{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:10px;}
+.metric{text-align:center;}
+.metric-val{font-family:'Syne',sans-serif;font-size:16px;font-weight:800;color:var(--ink);}
+.metric-lbl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;}
+.metric-val.good{color:var(--green);}
+.metric-val.warn{color:var(--amber);}
+.metric-val.bad{color:var(--red);}
+.ad-actions{display:flex;gap:8px;flex-wrap:wrap;}
+.scale-banner{background:var(--accent-light);border:1px solid rgba(255,79,0,.2);border-radius:8px;padding:8px 12px;margin-bottom:10px;font-size:12px;color:var(--accent);font-weight:600;}
+
+/* Campaign cards */
+.campaign-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:12px;}
+.campaign-name{font-family:'Syne',sans-serif;font-size:16px;font-weight:800;margin-bottom:6px;}
+
+/* Loader */
+.loader{display:none;flex-direction:column;align-items:center;padding:48px;gap:16px;}
+.loader.visible{display:flex;}
+.spin{width:28px;height:28px;border:2.5px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loader-text{font-size:13px;color:var(--sub);}
+.loader-step{font-size:12px;color:var(--accent);height:16px;}
+
+/* Toast */
+.toast{position:fixed;bottom:24px;right:24px;padding:12px 20px;border-radius:10px;font-size:13px;font-family:'Syne',sans-serif;font-weight:700;z-index:9999;transform:translateY(60px);opacity:0;transition:all .3s cubic-bezier(.34,1.56,.64,1);display:flex;align-items:center;gap:8px;box-shadow:0 8px 24px rgba(0,0,0,.3);}
+.toast.show{transform:translateY(0);opacity:1;}
+.toast.success{background:var(--green);color:#000;}
+.toast.error{background:var(--red);color:#fff;}
+
+/* Empty */
+.empty{text-align:center;padding:48px;color:var(--muted);}
+.empty-icon{font-size:36px;margin-bottom:10px;}
+
+/* Copy preview */
+.copy-preview{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:14px;margin-top:10px;font-size:12px;line-height:1.8;display:none;}
+.copy-preview.visible{display:block;}
+.copy-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;font-weight:600;}
+.copy-subject{font-family:'Syne',sans-serif;font-weight:700;color:var(--ink);margin-bottom:8px;}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="brand">
+    <div class="brand-icon">⚡</div>
+    <div>
+      <div class="brand-name">Ads <span>Automation</span></div>
+      <div style="font-size:11px;color:var(--muted);">Hormozi-style · LinkedIn + Facebook + Instagram · Claude AI</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="pill"><div class="dot"></div>Agent active</div>
+    <div class="pill">Optimises every 6hrs</div>
+    <button class="btn btn-outline btn-sm" onclick="triggerOptimise()">⚡ Optimise now</button>
+    <button class="btn btn-primary btn-sm" onclick="sendReport()">📧 Send report</button>
+  </div>
+</div>
+
+<div class="app">
+
+  <!-- Stats -->
+  <div class="stats" id="statsRow">
+    <div class="stat"><div class="stat-num" id="sCampaigns">0</div><div class="stat-lbl">Campaigns</div></div>
+    <div class="stat"><div class="stat-num" id="sAds">0</div><div class="stat-lbl">Total ads</div></div>
+    <div class="stat"><div class="stat-num" id="sActive">0</div><div class="stat-lbl">Active</div></div>
+    <div class="stat"><div class="stat-num" id="sScale" style="color:var(--accent);">0</div><div class="stat-lbl">Scale ready</div></div>
+    <div class="stat"><div class="stat-num" id="sLeads" style="color:var(--green);">0</div><div class="stat-lbl">Total leads</div></div>
+    <div class="stat"><div class="stat-num" id="sSpend">€0</div><div class="stat-lbl">Total spend</div></div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('create',this)">Create Campaign</button>
+    <button class="tab"        onclick="showTab('ideas',this)">Ad Ideas</button>
+    <button class="tab"        onclick="showTab('ads',this)">All Ads</button>
+    <button class="tab"        onclick="showTab('campaigns',this)">Campaigns</button>
+  </div>
+
+  <!-- ═══ CREATE TAB ═══ -->
+  <div class="panel active" id="panel-create">
+    <div class="grid2" style="margin-bottom:20px;">
+
+      <div class="card">
+        <div class="card-title"><div class="card-accent"></div>New campaign</div>
+        <div class="field">
+          <label>Campaign name</label>
+          <input type="text" id="c_name" value="UMC-Tech Lead Gen — April 2026" />
+        </div>
+        <div class="field">
+          <label>Campaign goal</label>
+          <select id="c_goal">
+            <option value="Get leads for AI automation services">Get leads for AI automation services</option>
+            <option value="Book demo calls for AI agents">Book demo calls for AI agents</option>
+            <option value="Sell email automation to business owners">Sell email automation to business owners</option>
+            <option value="Sell appointment agent to salons and clinics">Sell appointment agent to salons and clinics</option>
+            <option value="Sell LinkedIn marketing agent">Sell LinkedIn marketing agent</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Target audience</label>
+          <select id="c_audience">
+            <option value="Small business owners in Poland (1-20 employees)">Small business owners in Poland</option>
+            <option value="Beauty salon and clinic owners in Poland">Beauty salon and clinic owners in Poland</option>
+            <option value="Marketing managers and directors in Poland">Marketing managers in Poland</option>
+            <option value="E-commerce business owners in Poland">E-commerce owners in Poland</option>
+            <option value="CEOs and founders of SMBs in Poland">CEOs and founders of SMBs in Poland</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Daily budget (USD total)</label>
+          <input type="number" id="c_budget" value="30" min="10" step="5" />
+        </div>
+        <div class="field">
+          <label>Platforms</label>
+          <div class="checkbox-group">
+            <label class="checkbox-item"><input type="checkbox" id="p_linkedin" checked> LinkedIn</label>
+            <label class="checkbox-item"><input type="checkbox" id="p_facebook" checked> Facebook</label>
+            <label class="checkbox-item"><input type="checkbox" id="p_instagram" checked> Instagram</label>
+          </div>
+        </div>
+        <div class="loader" id="campaignLoader" style="padding:20px;">
+          <div class="spin"></div>
+          <div class="loader-text">Claude is generating your campaign...</div>
+          <div class="loader-step" id="campaignStep">Applying Hormozi frameworks</div>
+        </div>
+        <button class="btn btn-primary btn-full" id="createBtn" onclick="createCampaign()">
+          ⚡ Generate full campaign with Claude
+        </button>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><div class="card-accent"></div>Generate ad ideas only</div>
+        <p style="font-size:12px;color:var(--sub);margin-bottom:16px;line-height:1.6;">Generate Hormozi-style ad ideas without creating a full campaign. Good for brainstorming.</p>
+        <div class="field">
+          <label>Goal</label>
+          <input type="text" id="i_goal" value="Get leads for AI automation services" />
+        </div>
+        <div class="field">
+          <label>Target audience</label>
+          <input type="text" id="i_audience" value="Small business owners in Poland" />
+        </div>
+        <div class="field">
+          <label>Number of ideas</label>
+          <select id="i_num">
+            <option value="3">3 ideas</option>
+            <option value="5" selected>5 ideas</option>
+            <option value="7">7 ideas</option>
+          </select>
+        </div>
+        <div class="loader" id="ideasLoader" style="padding:16px;">
+          <div class="spin"></div>
+          <div class="loader-text">Claude is thinking like Hormozi...</div>
+        </div>
+        <button class="btn btn-outline btn-full" id="ideasBtn" onclick="generateIdeas()">
+          💡 Generate ad ideas
+        </button>
+
+        <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border);">
+          <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;font-weight:600;">Hormozi frameworks used</div>
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            <div style="display:flex;gap:8px;align-items:center;">
+              <span class="framework-badge">PAS</span>
+              <span style="font-size:12px;color:var(--sub);">Problem → Agitate → Solution</span>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <span class="framework-badge">DREAM</span>
+              <span style="font-size:12px;color:var(--sub);">Dream outcome + no risk</span>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <span class="framework-badge">BAB</span>
+              <span style="font-size:12px;color:var(--sub);">Before / After / Bridge</span>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <span class="framework-badge">OFFER</span>
+              <span style="font-size:12px;color:var(--sub);">Offer stack — obvious yes</span>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <span class="framework-badge">HOOK</span>
+              <span style="font-size:12px;color:var(--sub);">Scroll-stopping first line</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="createResults"></div>
+  </div>
+
+  <!-- ═══ IDEAS TAB ═══ -->
+  <div class="panel" id="panel-ideas">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px;">
+      <div style="font-family:'Syne',sans-serif;font-size:15px;font-weight:700;">Saved ad ideas</div>
+      <button class="btn btn-outline btn-sm" onclick="loadIdeas()">↻ Refresh</button>
+    </div>
+    <div class="ideas-grid" id="ideasGrid">
+      <div class="empty"><div class="empty-icon">💡</div><p>No ideas yet. Generate some in the Create tab.</p></div>
+    </div>
+  </div>
+
+  <!-- ═══ ADS TAB ═══ -->
+  <div class="panel" id="panel-ads">
+    <div style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;align-items:center;">
+      <select id="adFilter" onchange="loadAds()" style="width:auto;padding:8px 12px;font-size:12px;">
+        <option value="">All ads</option>
+        <option value="draft">Draft</option>
+        <option value="active">Active</option>
+        <option value="scale">Scale ready</option>
+        <option value="simulated">Simulated</option>
+        <option value="paused_low_ctr">Paused (low CTR)</option>
+      </select>
+      <button class="btn btn-outline btn-sm" onclick="loadAds()">↻ Refresh</button>
+      <button class="btn btn-primary btn-sm" onclick="triggerOptimise()">⚡ Run optimiser</button>
+    </div>
+    <div id="adsGrid">
+      <div class="empty"><div class="empty-icon">📢</div><p>No ads yet. Create a campaign first.</p></div>
+    </div>
+  </div>
+
+  <!-- ═══ CAMPAIGNS TAB ═══ -->
+  <div class="panel" id="panel-campaigns">
+    <div id="campaignsGrid">
+      <div class="empty"><div class="empty-icon">🎯</div><p>No campaigns yet.</p></div>
+    </div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const platformClass={LinkedIn:'pb-linkedin',Facebook:'pb-facebook',Instagram:'pb-instagram'};
+const statusClass={draft:'sb-draft',active:'sb-active',scale:'sb-scale',simulated:'sb-simulated',paused_low_ctr:'sb-paused',paused_high_cpl:'sb-paused'};
+
+function showToast(msg,type="success"){
+  const t=document.getElementById("toast");
+  t.textContent=(type==="success"?"✓ ":"✗ ")+msg;
+  t.className=`toast ${type} show`;
+  setTimeout(()=>t.classList.remove("show"),3800);
+}
+
+function showTab(name,btn){
+  document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
+  document.querySelectorAll(".tab").forEach(b=>b.classList.remove("active"));
+  document.getElementById("panel-"+name).classList.add("active");
+  btn.classList.add("active");
+  if(name==="ideas")loadIdeas();
+  if(name==="ads")loadAds();
+  if(name==="campaigns")loadCampaigns();
+}
+
+async function loadStats(){
+  try{
+    const r=await fetch("/api/stats");
+    const j=await r.json();
+    document.getElementById("sCampaigns").textContent=j.total_campaigns||0;
+    document.getElementById("sAds").textContent=j.total_ads||0;
+    document.getElementById("sActive").textContent=j.active_ads||0;
+    document.getElementById("sScale").textContent=j.scale_ads||0;
+    document.getElementById("sLeads").textContent=j.total_leads||0;
+    document.getElementById("sSpend").textContent="€"+(j.total_spend||0).toFixed(0);
+  }catch(e){}
+}
+loadStats();
+setInterval(loadStats,30000);
+
+const campaignSteps=["Applying Hormozi frameworks...","Writing PAS ads...","Writing Dream Outcome ads...","Writing Before/After/Bridge ads...","Crafting LinkedIn copy...","Crafting Facebook copy...","Crafting Instagram copy...","Setting up A/B variations..."];
+
+async function createCampaign(){
+  const platforms=[];
+  if(document.getElementById("p_linkedin").checked) platforms.push("LinkedIn");
+  if(document.getElementById("p_facebook").checked) platforms.push("Facebook");
+  if(document.getElementById("p_instagram").checked) platforms.push("Instagram");
+  if(!platforms.length){showToast("Select at least one platform","error");return;}
+
+  document.getElementById("campaignLoader").classList.add("visible");
+  document.getElementById("createBtn").disabled=true;
+  document.getElementById("createResults").innerHTML="";
+
+  let si=0;
+  const iv=setInterval(()=>{document.getElementById("campaignStep").textContent=campaignSteps[si++%campaignSteps.length];},2500);
+
+  try{
+    const r=await fetch("/api/generate-campaign",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
+      name:     document.getElementById("c_name").value,
+      goal:     document.getElementById("c_goal").value,
+      audience: document.getElementById("c_audience").value,
+      budget:   parseFloat(document.getElementById("c_budget").value)||30,
+      platforms
+    })});
+    const j=await r.json();
+    clearInterval(iv);
+    document.getElementById("campaignLoader").classList.remove("visible");
+    document.getElementById("createBtn").disabled=false;
+
+    if(r.ok&&j.success){
+      showToast(`Campaign created — ${j.campaign.ads.length} ads generated!`);
+      renderCampaignResult(j.campaign);
+      loadStats();
+    }else{
+      showToast(j.error||"Failed","error");
+    }
+  }catch(e){
+    clearInterval(iv);
+    document.getElementById("campaignLoader").classList.remove("visible");
+    document.getElementById("createBtn").disabled=false;
+    showToast("Server error — is app.py running?","error");
+  }
+}
+
+function renderCampaignResult(campaign){
+  const el=document.getElementById("createResults");
+  el.innerHTML=`
+    <div class="card">
+      <div class="card-title"><div class="card-accent"></div>Campaign generated — ${campaign.ads.length} ads ready</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;">
+        ${campaign.platforms.map(p=>`<span class="platform-badge ${platformClass[p]||''}">${p}</span>`).join("")}
+        <span style="font-size:12px;color:var(--sub);">${campaign.ads.length} ads · €${campaign.budget}/day budget</span>
+      </div>
+      <div style="font-size:13px;color:var(--sub);margin-bottom:16px;">Goal: ${campaign.goal}</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="publishAllAds()">⚡ Publish all ads</button>
+        <button class="btn btn-outline" onclick="showTab('ads',document.querySelectorAll('.tab')[2])">View all ads →</button>
+      </div>
+    </div>`;
+}
+
+async function generateIdeas(){
+  document.getElementById("ideasLoader").classList.add("visible");
+  document.getElementById("ideasBtn").disabled=true;
+
+  try{
+    const r=await fetch("/api/generate-ideas",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
+      goal:     document.getElementById("i_goal").value,
+      audience: document.getElementById("i_audience").value,
+      num:      parseInt(document.getElementById("i_num").value)||5
+    })});
+    const j=await r.json();
+    document.getElementById("ideasLoader").classList.remove("visible");
+    document.getElementById("ideasBtn").disabled=false;
+
+    if(r.ok&&j.success){
+      showToast(`${j.ideas.length} ideas generated!`);
+      loadIdeas();
+      showTab("ideas",document.querySelectorAll(".tab")[1]);
+    }else{
+      showToast(j.error||"Failed","error");
+    }
+  }catch(e){
+    document.getElementById("ideasLoader").classList.remove("visible");
+    document.getElementById("ideasBtn").disabled=false;
+    showToast("Error","error");
+  }
+}
+
+async function loadIdeas(){
+  const r=await fetch("/api/ideas");
+  const j=await r.json();
+  const grid=document.getElementById("ideasGrid");
+  const ideas=j.ideas||[];
+  if(!ideas.length){grid.innerHTML='<div class="empty"><div class="empty-icon">💡</div><p>No ideas yet.</p></div>';return;}
+  grid.innerHTML=ideas.map(i=>`
+    <div class="idea-card">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+        <span class="framework-badge">${i.framework||'Hormozi'}</span>
+        ${i.best_platform?`<span class="platform-badge ${platformClass[i.best_platform]||''}">${i.best_platform}</span>`:''}
+      </div>
+      <div class="idea-hook">"${i.hook}"</div>
+      <div class="idea-angle">Angle: ${i.angle||''}</div>
+      <div class="idea-why">${i.why_it_works||''}</div>
+      <div class="idea-actions">
+        <button class="btn btn-outline btn-sm" onclick="generateCopyForIdea(${JSON.stringify(i).replace(/"/g,'&quot;')})">
+          ✍ Write copy for all platforms
+        </button>
+      </div>
+    </div>`).join("");
+}
+
+async function generateCopyForIdea(idea){
+  showToast("Writing ad copy...");
+  const audience=document.getElementById("i_audience").value||"Small business owners in Poland";
+  for(const platform of ["LinkedIn","Facebook","Instagram"]){
+    try{
+      await fetch("/api/generate-copy",{method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({idea,platform,audience})});
+    }catch(e){}
+  }
+  showToast("Copy generated! Check All Ads tab.");
+  loadAds();
+}
+
+async function loadAds(){
+  const status=document.getElementById("adFilter")?.value||"";
+  const r=await fetch("/api/ads"+(status?"?status="+status:""));
+  const j=await r.json();
+  const grid=document.getElementById("adsGrid");
+  const ads=j.ads||[];
+  if(!ads.length){grid.innerHTML='<div class="empty"><div class="empty-icon">📢</div><p>No ads yet.</p></div>';return;}
+
+  grid.innerHTML=ads.map(ad=>{
+    const copy=ad.copy||{};
+    const va=copy.variation_a||{};
+    const perf=ad.performance||{};
+    const ctr=perf.ctr||0;
+    const ctrClass=ctr>=2?'good':ctr>=0.5?'warn':'bad';
+    const isScale=ad.status==='scale';
+
+    return `<div class="ad-card ${isScale?'scale':''}">
+      ${isScale?`<div class="scale-banner">⚡ SCALE THIS AD — CTR ${ctr}% is above threshold!</div>`:''}
+      <div class="ad-top">
+        <div>
+          <div style="display:flex;gap:6px;margin-bottom:6px;flex-wrap:wrap;">
+            <span class="platform-badge ${platformClass[ad.platform]||''}">${ad.platform||''}</span>
+            <span class="framework-badge">${ad.framework||''}</span>
+            <span class="status-badge ${statusClass[ad.status]||'sb-draft'}">${ad.status||'draft'}</span>
+          </div>
+          <div class="ad-headline">${va.headline||'No headline'}</div>
+        </div>
+        <div style="font-size:11px;color:var(--muted);">${ad.id}</div>
+      </div>
+      <div class="ad-body-preview" id="body-${ad.id}">${va.primary_text||''}</div>
+      ${perf.impressions>0?`
+        <div class="ad-metrics">
+          <div class="metric"><div class="metric-val ${ctrClass}">${ctr}%</div><div class="metric-lbl">CTR</div></div>
+          <div class="metric"><div class="metric-val">${(perf.impressions||0).toLocaleString()}</div><div class="metric-lbl">Impressions</div></div>
+          <div class="metric"><div class="metric-val">${perf.clicks||0}</div><div class="metric-lbl">Clicks</div></div>
+          <div class="metric"><div class="metric-val good">${perf.leads||0}</div><div class="metric-lbl">Leads</div></div>
+          <div class="metric"><div class="metric-val">€${perf.spend||0}</div><div class="metric-lbl">Spend</div></div>
+          ${perf.cost_per_lead<999?`<div class="metric"><div class="metric-val">€${perf.cost_per_lead||0}</div><div class="metric-lbl">Cost/Lead</div></div>`:''}
+        </div>`:''}
+      ${ad.optimisation_note?`<div style="font-size:11px;color:var(--amber);margin-bottom:8px;">${ad.optimisation_note}</div>`:''}
+      <div class="ad-actions">
+        ${ad.status==='draft'?`<button class="btn btn-primary btn-sm" onclick="publishAd('${ad.id}')">⚡ Publish</button>`:''}
+        <button class="btn btn-outline btn-sm" onclick="toggleBody('body-${ad.id}')">👁 Full copy</button>
+        ${copy.variation_b?`<button class="btn btn-outline btn-sm" onclick="showVariation('${ad.id}')">B variant</button>`:''}
+      </div>
+    </div>`;
+  }).join("");
+  loadStats();
+}
+
+function toggleBody(id){
+  document.getElementById(id)?.classList.toggle("expanded");
+}
+
+async function publishAd(id){
+  showToast("Publishing...");
+  const r=await fetch("/api/publish/"+id,{method:"POST"});
+  const j=await r.json();
+  if(r.ok&&j.success){
+    showToast(j.result?.simulated?"Simulated (add API keys to publish for real)":"Published!");
+    loadAds();
+  }else showToast(j.error||"Failed","error");
+}
+
+async function publishAllAds(){
+  showToast("Publishing all draft ads...");
+  const r=await fetch("/api/ads?status=draft");
+  const j=await r.json();
+  for(const ad of (j.ads||[])){
+    await fetch("/api/publish/"+ad.id,{method:"POST"});
+  }
+  showToast("All ads published!");
+  loadAds();
+}
+
+async function loadCampaigns(){
+  const r=await fetch("/api/campaigns");
+  const j=await r.json();
+  const el=document.getElementById("campaignsGrid");
+  const campaigns=j.campaigns||[];
+  if(!campaigns.length){el.innerHTML='<div class="empty"><div class="empty-icon">🎯</div><p>No campaigns yet.</p></div>';return;}
+  el.innerHTML=campaigns.map(c=>`
+    <div class="campaign-card">
+      <div class="campaign-name">${c.name}</div>
+      <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+        ${(c.platforms||[]).map(p=>`<span class="platform-badge ${platformClass[p]||''}">${p}</span>`).join("")}
+        <span style="font-size:12px;color:var(--sub);">${c.ads?.length||0} ads · €${c.budget}/day</span>
+      </div>
+      <div style="font-size:12px;color:var(--sub);">Goal: ${c.goal}</div>
+      <div style="font-size:11px;color:var(--muted);margin-top:4px;">Created: ${new Date(c.created_at).toLocaleDateString("en-GB")}</div>
+    </div>`).join("");
+}
+
+async function triggerOptimise(){
+  showToast("Running optimiser...");
+  const r=await fetch("/api/optimise",{method:"POST"});
+  const j=await r.json();
+  if(r.ok&&j.success){setTimeout(()=>{loadAds();loadStats();showToast("Optimisation complete!");},3000);}
+}
+
+async function sendReport(){
+  showToast("Sending performance report...");
+  const r=await fetch("/api/report/send",{method:"POST"});
+  const j=await r.json();
+  if(r.ok&&j.success)showToast("Report sent!");
+  else showToast(j.error||"Failed","error");
+}
+</script>
+</body>
+</html>
